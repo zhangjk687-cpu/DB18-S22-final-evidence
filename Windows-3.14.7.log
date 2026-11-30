@@ -1,0 +1,109 @@
+START 2026-11-30T14:36:37.5776833+08:00
+Python 3.14.7
+BASELINE_SHA_BEFORE=14c211c8929f16b5e649d33be4b12a35a8d291297ef4410d49554339cfb59243
+BASELINE_MTIME_BEFORE=1795856774.0
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_6unzsu6r\测试库 B 带空格\test.db WAL_SIZE=16512 LOG_IDS=['LOG_2b2c5f9f2f5f48388b4e22ec', 'LOG_ba8e6fe4bec64de0b77ae8dd', 'LOG_b1c8fb27d49b41c6b06fc021']
+T10 PASS
+test_T10_chinese_space_path (__main__.BackupDbTest.test_T10_chinese_space_path) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_iv0ci0je\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_8e31dfc0a7be4383a844a8d3', 'LOG_691732875eb448e6a14ce621', 'LOG_6c0eb4584be24a88850bff54']
+T11 PASS lock_error=已有备份任务正在运行（单实例锁被占用：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_iv0ci0je
+test_T11_single_instance_lock (__main__.BackupDbTest.test_T11_single_instance_lock) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_nzg44w8i\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_8910f0ca80614f72a083175e', 'LOG_75190941474f41bc96c4b0b9', 'LOG_3aa701b7936440ca9bf52bfb']
+T12 PASS
+test_T12_atomic_no_overwrite_final (__main__.BackupDbTest.test_T12_atomic_no_overwrite_final) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__naoodtr\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_3234c863811c4094ad4107ce', 'LOG_cac9e4c6b2bb4518a6acb57c', 'LOG_5cdec6f2a99f4610b96c9313']
+T13 PASS
+test_T13_atomic_no_overwrite_done (__main__.BackupDbTest.test_T13_atomic_no_overwrite_done) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_bh16i8id\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_519075a96a6140e78c028e10', 'LOG_6934111787f2466699a459fa', 'LOG_51843baf338b41028a6fd529']
+T14 PASS
+test_T14_wal_checkpoint_failure (__main__.BackupDbTest.test_T14_wal_checkpoint_failure) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_2kndvy9_\测试库 C 中文 带空格\test.db WAL_SIZE=16512 LOG_IDS=['LOG_e059780e2ec84d3aa3c82673', 'LOG_52681c5635964ec7be602108', 'LOG_ef503feb9bfb42349af9f551']
+T15 PASS uri=file:///D:/TK%E4%B8%9A%E5%8A%A1%E6%88%AA%E5%9B%BE/%E7%BC%AA%E6%96%AF/%E5%87%AF%E5%93%A5%E9%82%AE%E4%BB%B6%E8%87%AA%E5%8A%A8%E5%8C%96%E6%B5%81%E7%A8%8B/%E9%83%A8%E7%BD%B2%E9%AA%8C%E6%94%B6%E6%9A%82%E5%AD%98/%E7%AC%AC%E4%BA%94%E8%BD%AE%E9%9A%94%E7%A6%BB%E9%AA%8C%E6%94%B6/backup_db_test_2kndvy9_/%E6%B5%8B%E8%AF%95%E5%BA%93%20C%20%E4%B8%AD%E6%96%87%20%E5%B8%A6%E7%A9%BA%E6%A0%BC/test.db?mode=ro
+test_T15_ro_uri_chinese_path (__main__.BackupDbTest.test_T15_ro_uri_chinese_path) ... ok
+T16 PASS
+test_T16_integrity_all_rows (__main__.BackupDbTest.test_T16_integrity_all_rows) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pep_ldnr\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_85a9edd9a26e414c8c267cc8', 'LOG_9206cc19176e438d87c94f0d', 'LOG_f7066dfbd3a946ccb16b2f04']
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pep_ldnr\测试库 B2\test.db WAL_SIZE=16512 LOG_IDS=['LOG_16a37592aa88424796a65a1d', 'LOG_210646a753844b8885b7a6d7', 'LOG_1173fb62dd384ed086474048']
+test_T17_fsync_points_and_failure (__main__.BackupDbTest.test_T17_fsync_points_and_failure) ... C:\Users\赵刚\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py:2259: ResourceWarning: unclosed file <_io.FileIO name=3 mode='rb' closefd=True>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\赵刚\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py:2259: ResourceWarning: unclosed file <_io.FileIO name=4 mode='rb' closefd=True>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 数据库备份失败：源库 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pep_ldnr\测试库 B2\test.db，目标目录 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pep_ldnr\incoming-b，原因：文件同步失败：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pep_ldnr\incoming-b\kaige_b2b_leads-t17b.db.qk4co034.tmp（injected file fsync failure）
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pep_ldnr\测试库 C2\test.db WAL_SIZE=16512 LOG_IDS=['LOG_fcb7f69b15274aaf9336bcf8', 'LOG_345e7308f29947958c3a3b88', 'LOG_b523a2da003e4ffaa4fc5357']
+2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 数据库备份失败：源库 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pep_ldnr\测试库 C2\test.db，目标目录 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pep_ldnr\incoming-c，原因：目录同步失败：injected
+T17 PASS file_calls=2 dir_calls=4
+ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_uqjdpg73\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_542ebdc1173e447baa19bc4b', 'LOG_6723a76ee4eb4b1aba3904b2', 'LOG_59a3e7fee6b240b2b0b28ca4']
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_uqjdpg73\测试库 D\test.db WAL_SIZE=16512 LOG_IDS=['LOG_b4bf760de1c242d4be16ff13', 'LOG_3a82e7f4ff2447b58f0207a3', 'LOG_ff31cb33e7d74dd4aedac81c']
+T18 PASS
+test_T18_backup_name_traversal (__main__.BackupDbTest.test_T18_backup_name_traversal) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_5caedd13e06e4e42aa83dcd6', 'LOG_382ec2692d18464294e42882', 'LOG_f82ea86b5ef249bbbdc103cf']
+test_T19_cleanup_failure_alert_and_sidecar_block (__main__.BackupDbTest.test_T19_cleanup_failure_alert_and_sidecar_block) ... 2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 附属文件删除失败：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\incoming-a\kaige_b2b_leads-t19a.db.bqos3dg0.tmp-wal
+2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 数据库备份失败：源库 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\测试库 A\test.db，目标目录 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\incoming-a，原因：附属文件清理失败，停止发布：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\incoming-a\kaige_b2b_leads-t19a.db.bqos3dg0.tmp（-wal/-shm/-journal 未删净）
+2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 临时备份文件删除失败：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\incoming-b\kaige_b2b_leads-t19b.db.iwthqgwh.tmp
+2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 附属文件删除失败：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\incoming-b\kaige_b2b_leads-t19b.db.iwthqgwh.tmp-wal
+2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 附属文件删除失败：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\incoming-b\kaige_b2b_leads-t19b.db.iwthqgwh.tmp-shm
+2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 附属文件删除失败：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\incoming-b\kaige_b2b_leads-t19b.db.iwthqgwh.tmp-journal
+2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 数据库备份失败：源库 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\测试库 A\test.db，目标目录 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\incoming-b，原因：injected fault: t19b
+2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 临时备份文件删除失败：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\incoming-c\kaige_b2b_leads-t19c.db.v75oh_3v.tmp
+2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 临时 .done 标记删除失败：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__wqihed6\incoming-c\kaige_b2b_leads-t19c.db.fxgk940p.done.tmp
+T19 PASS
+ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_jcw34cq3\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_25f1f76a3409448e904b6166', 'LOG_566497d00f3542f3881b1904', 'LOG_24d274141b5945df9ffa7f65']
+T1/T2 PASS backup=kaige_b2b_leads-20261130-063646.db sha256=ed972e4d17932da6d63ef5ef586f3744c26d61548915be635597c49df384d537
+test_T1_T2_s22_three_records_no_checkpoint (__main__.BackupDbTest.test_T1_T2_s22_three_records_no_checkpoint) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_gxt91ur3\测试库 T20 非 WAL\test.db NON_WAL LOG_IDS=['LOG_78704f686c8f4fcf8103c8d5', 'LOG_08ab3f108efb465196e3c9fd', 'LOG_ed1fba55785047e29c0f5c4c']
+T20 PASS
+test_T20_nonwal_backup_success (__main__.BackupDbTest.test_T20_nonwal_backup_success) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__fn09uv5\测试库 T21-0\test.db WAL_SIZE=16512 LOG_IDS=['LOG_60d13dcf2d2f4faebf71e08c', 'LOG_88ff0acd28be486eac55c9b7', 'LOG_6e3a1a1bddf7492aad7f26a3']
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test__fn09uv5\测试库 T21-1\test.db WAL_SIZE=16512 LOG_IDS=['LOG_5aea6569f146434fb7dbcdc8', 'LOG_4ed73665253e40db806c841c', 'LOG_101c37bbafb74b298b094517']
+T21 PASS
+test_T21_wal_checkpoint_failure_blocks_publish (__main__.BackupDbTest.test_T21_wal_checkpoint_failure_blocks_publish) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pzajeouy\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_80f52499551d483ba50a7c13', 'LOG_2829ebd9f1ea4d50bb434beb', 'LOG_c377987ec4f549a0bb7afa5e']
+T3 PASS cli stdout={
+  "backup_filename": "kaige_b2b_leads-20261130-063646.db",
+  "backup_path": "D:\\TK业务截图\\缪斯\\凯哥邮件自动化流程\\部署验收暂存\\第五轮隔离验收\\backup_db_test_pzajeouy\\incoming\\kaige_b2b_leads-20261130-063646.db",
+  "sh
+test_T3_cli_success (__main__.BackupDbTest.test_T3_cli_success) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_thyfmmhg\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_1429c3ec9d6f4db8bceff370', 'LOG_1c41b08078294e23aabc16fc', 'LOG_35ceff10589343f4a62fbe72']
+T4 PASS returncode=1
+test_T4_fault_unwritable_target (__main__.BackupDbTest.test_T4_fault_unwritable_target) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_kj9wj6kh\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_6c648432b3ad45ada4350027', 'LOG_2ff1f2da19a54cb4a9dd80fc', 'LOG_a0ed5baaaf2944e682b6e358']
+test_T5_fault_backup_exception (__main__.BackupDbTest.test_T5_fault_backup_exception) ... 2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 数据库备份失败：源库 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_kj9wj6kh\测试库 A\test.db，目标目录 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_kj9wj6kh\incoming，原因：injected fault: backup API
+T5 PASS
+ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pdk5e6nm\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_38455a21bc4b4f14bb9d72b4', 'LOG_ee3d8e63f54e45699b523ab7', 'LOG_1e680ed5403948e18f52ffaf']
+test_T6_fault_integrity_failure (__main__.BackupDbTest.test_T6_fault_integrity_failure) ... 2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 数据库备份失败：源库 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pdk5e6nm\测试库 A\test.db，目标目录 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_pdk5e6nm\incoming，原因：database disk image is malformed
+T6 PASS
+ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_frxhitoa\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_89d4b0ed4ece419f8a773da0', 'LOG_3717c19aa4e648549aee08b9', 'LOG_21708ed2efd64d4a8e6dd661']
+test_T7_fault_done_write_failure (__main__.BackupDbTest.test_T7_fault_done_write_failure) ... 2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 数据库备份失败：源库 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_frxhitoa\测试库 A\test.db，目标目录 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_frxhitoa\incoming，原因：.done 标记已存在，拒绝覆盖：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_frxhitoa\incoming\kaige_b2b_leads-fault7.db.done
+T7 PASS
+ok
+T8 PASS (win32) report_event_log=True
+test_T8_fault_event_log_failure (__main__.BackupDbTest.test_T8_fault_event_log_failure) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\backup_db_test_fbhgisjr\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_a9b2e49296834a5bb4109b7b', 'LOG_f86df184e9aa4fb3b6e9a0dd', 'LOG_36b7443523914b36b6341671']
+T9 PASS
+test_T9_refuse_overwrite (__main__.BackupDbTest.test_T9_refuse_overwrite) ... ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpk4vw3tgk\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_4be59dc4ae8b4c67b3e924de', 'LOG_ce3328a710554758bf60316c', 'LOG_b44f55cf7e554d82a3de3a19']
+test_close_handle_failure (__main__.WindowsDirectoryFaultTest.test_close_handle_failure) ... 2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 数据库备份失败：源库 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpk4vw3tgk\测试库 A\test.db，目标目录 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpk4vw3tgk\incoming，原因：目录同步失败：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpk4vw3tgk\incoming (CloseHandle WinError 6)
+INJECTED CloseHandle 6 no published backup or marker
+ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpqwdrpzrb\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_ea82e4c7a6dc489886a77d0f', 'LOG_b82deabdb623458abffa9a23', 'LOG_9f29b6433df649019ccc8e71']
+test_create_file_failure (__main__.WindowsDirectoryFaultTest.test_create_file_failure) ... 2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 数据库备份失败：源库 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpqwdrpzrb\测试库 A\test.db，目标目录 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpqwdrpzrb\incoming，原因：目录同步失败：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpqwdrpzrb\incoming (CreateFileW WinError 2)
+INJECTED CreateFileW 2 no published backup or marker
+ok
+TEST_DB=D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpdcbwmkyl\测试库 A\test.db WAL_SIZE=16512 LOG_IDS=['LOG_9a96841c4f914907ae7fd32a', 'LOG_2ca18564718f402caa5a24be', 'LOG_36e34005058745bcbf7b2450']
+test_flush_file_buffers_failure (__main__.WindowsDirectoryFaultTest.test_flush_file_buffers_failure) ... 2026-11-30T06:36:46Z [KaigeBackup alert failure] Event Log 写入失败或当前平台非 Windows | 数据库备份失败：源库 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpdcbwmkyl\测试库 A\test.db，目标目录 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpdcbwmkyl\incoming，原因：目录同步失败：D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮隔离验收\tmpdcbwmkyl\incoming (FlushFileBuffers WinError 5)
+INJECTED FlushFileBuffers 5 no published backup or marker
+ok
+
+----------------------------------------------------------------------
+BASELINE_SHA_AFTER=14c211c8929f16b5e649d33be4b12a35a8d291297ef4410d49554339cfb59243
+BASELINE_MTIME_AFTER=1795856774.0
+Ran 23 tests in 9.030s
+
+OK
+END 2026-11-30T14:36:46.8439559+08:00 exit=0

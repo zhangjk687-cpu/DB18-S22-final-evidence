@@ -1,0 +1,29 @@
+start=2026-11-30T14:18:20.2232907+08:00
+
+DriveLetter FileSystem DriveType
+----------- ---------- ---------
+          D NTFS       Fixed
+
+
+admin=False
+Windows-10-10.0.19045-SP0 D:\TK业务截图\缪斯\凯哥邮件自动化流程\部署验收暂存\第五轮原生实验-20261130-141820\目录同步隔离样本
+CreateFileW path=目录同步隔离样本 access=0x80000000 flags=0x2000000 return=648 error=0
+FlushFileBuffers return=0 error=5
+CloseHandle return=1 error=0
+CreateFileW path=目录同步隔离样本 access=0x40000000 flags=0x2000000 return=648 error=0
+FlushFileBuffers return=1 error=0
+CloseHandle return=1 error=0
+CreateFileW path=目录同步隔离样本 access=0xc0000000 flags=0x2000000 return=648 error=0
+FlushFileBuffers return=1 error=0
+CloseHandle return=1 error=0
+CreateFileW path=missing access=0x40000000 flags=0x2000000 return=18446744073709551615 error=2
+CreateFileW path=目录同步隔离样本 access=0x40000000 flags=0x0 return=18446744073709551615 error=5
+CreateFileW path=control.bin access=0x40000000 flags=0x0 return=576 error=0
+FlushFileBuffers return=1 error=0
+CloseHandle return=1 error=0
+database SHA256=14C211C8929F16B5E649D33BE4B12A35A8D291297EF4410D49554339CFB59243 unchanged=True mtime_unchanged=True
+end=2026-11-30T14:18:22.6360263+08:00
+Close failure probe start=2026-11-30T14:18:50.9816267+08:00
+CloseHandle INVALID_HANDLE_VALUE return=1 error=0
+Close failure probe end=2026-11-30T14:18:51.0475559+08:00
+CloseHandle NULL return=0 error=6
