@@ -1,0 +1,32 @@
+S23 A 阶段纯模拟：Set-Cookie 提取及同一回环实例认证
+时间：2026-12-01 08:11:46；Python：3.12.3；范围：纯模拟，不触网、不启动服务
+假凭据仅为占位符；以下输出已脱敏，不含凭据原文。
+----------------------------------------------------------------------
+T01 PASS：登录 JSON 字段=['must_change_password', 'role', 'username']，无顶层 token（与 Codex 核实一致）
+T02 PASS：session 已提取，HttpOnly=是，值=<已脱敏，长度 24>
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+T03 PASS：登录→提取→overview 全链路通过；带 Cookie 的请求只发往 http://127.0.0.1:18767
+T04 PASS：18768 请求发前被拒，已发送记录 0 条，无 Cookie 外流
+T05 PASS：标准 CookieJar 对 127.0.0.1:18768 仍附加 Cookie，证明 Cookie 不区分端口，客户端必须自 pin 端口
+T06 PASS：localhost 被拒（与 127.0.0.1 是不同 host），已发送 0 条
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+T07 PASS：302 不跟随；异端口请求 0 条；共发送 2 条（登录+探测）
+T08 PASS：无 Set-Cookie 即停止；overview 尝试 0 次
+T09 PASS：旧逻辑：login["token"] 报 KeyError: 'token'（与 14:35 一致）；错凭据 overview 返回 401，认证失败
+T10 PASS：捕获日志 5 条均不含凭据；误记值会被过滤器替换为 ***
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+T11 PASS：临时工作目录内新建文件 0 个；流程本身不写任何文件
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+T12 PASS：clear() 后内存凭据为 None，对象内无凭据残留
+T13 PASS：运行输出全文不含凭据原文
+----------------------------------------------------------------------
+汇总：13/13 通过；退出码 0
