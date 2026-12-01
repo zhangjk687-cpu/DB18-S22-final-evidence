@@ -1,0 +1,67 @@
+S23 A3 修订版纯模拟：Set-Cookie 提取、同一回环实例认证及 D/E 确定性隔离
+时间：2026-12-01 22:19:54 CST；Python：3.12.3；范围：纯模拟，不触网、不启动服务
+依据：快照源码（提交 724910d8）；假凭据仅为占位符；以下输出已脱敏，不含凭据原文。
+范围声明：本模拟只建模登录 + overview 与 D/E 入口门禁，不建模 WAL/备份/恢复的真实执行；D/E 各有各的批，不自动跨越。
+----------------------------------------------------------------------
+T01 PASS：登录 JSON 字段=['must_change_password', 'role', 'username']，无顶层 token（快照 app.py L189-193 证实）
+T02 PASS：单头/多头/合并串三形态均提取成功；getheader() 按标准库语义以 ', ' 合并返回（A2‘只取首值、会漏其余头’是错的，现予纠正）；合并串在正常形态下可恢复值，但是有损形态——值含逗号时被错切（真值 AB, CD=EF → 截成 AB、HttpOnly 丢失），故提取与属性检查必须走 getheaders() 列表
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+T03 PASS：登录→提取→overview 全链路通过；共用统一出口；带 Cookie 的请求只发往 http://127.0.0.1:18767
+T04 PASS：18768 请求发前被拒，已发送记录 0 条，无 Cookie 外流
+T05 PASS：标准 CookieJar 对 127.0.0.1:18768 仍附加 Cookie，证明 Cookie 不区分端口，客户端必须自 pin 端口
+T06 PASS：localhost 被拒（与 127.0.0.1 是不同 host），已发送 0 条
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+T07 PASS：302 不跟随；异端口请求 0 条；共发送 2 条（登录+探测）
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-no-cookie（不记录请求体）
+T08 PASS：无 Set-Cookie 即停止；overview 尝试 0 次
+T09 PASS：旧逻辑：login["token"] 报 KeyError: 'token'（与 14:35 一致）；L65 的 Cookie: session_token=<值> 被服务端 401 拒绝
+T10 PASS：捕获日志 6 条均不含凭据；误记值会被过滤器替换为 ***
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+T11 PASS：临时工作目录内新建文件 0 个；流程本身不写任何文件
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+T12 PASS：clear() 后内存凭据为 None，对象内无凭据残留
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-302（不记录请求体）
+T14 PASS：登录 302 不跟随；凭据未存入内存；overview 尝试 0 次
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-no-session（不记录请求体）
+T15 PASS：Set-Cookie 无 session 即停止；overview 尝试 0 次
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-no-httponly（不记录请求体）
+T16 PASS：session 缺 HttpOnly 即停止；overview 尝试 0 次
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-secure（不记录请求体）
+T17 PASS：带 Secure 的 Cookie 拒绝明文发送；已发送请求均不带 Cookie
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-dup-same（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+T18 PASS：重复设置值相同可接受（全链路通过）；值不同即歧义凭据、失败即停止
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+T19 PASS：overview 200 但 status 不符预期即停止（占位契约，真实字段待确认）
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+INFO S23 AUTH PASS：认证验证通过，正常退出；WAL/备份/恢复未执行（模拟）
+T20 PASS：--auth-only：D 成功后正常退出；E 入口调用 0 次；E 操作计数器全 0（wal/备份/恢复/integrity/重启）；正式库基线核对已执行；共发送 2 条请求（登录+overview）
+T21 PASS：E 函数首行自检模式：auth-only 下直接调用 E 入口即拒绝；E 操作计数器全 0
+T22 PASS：--wal-restore 无 D 通过标记：E 入口拒绝；E 操作计数器全 0
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T23 PASS：门禁全开：E 入口记录 1 次；E 操作计数器仍全 0——模拟只建模门禁，不执行 WAL/备份/恢复
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-dup-httponly-mixed（不记录请求体）
+T24 PASS：重复 Cookie 一条有 HttpOnly、一条没有：逐条检查即停止；overview 尝试 0 次
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-dup-httponly-ok（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+T25 PASS：重复 Cookie 两条都有 HttpOnly、同值：接受，全链路通过
+T26 PASS：无 flag：拒绝运行；已发送 0 条，无 Cookie 外流
+T13 PASS：运行输出全文不含凭据原文
+----------------------------------------------------------------------
+汇总：26/26 通过；退出码 0
+EXIT=0
