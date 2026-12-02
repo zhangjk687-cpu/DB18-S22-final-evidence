@@ -1,0 +1,388 @@
+S23 A11 修订版纯模拟：初始化异常全覆盖、互斥锁释放结果检查、独立子进程临界区竞争、锁文件创建残留清理
+时间：2026-12-02 16:44:32 CST；Python：3.12.3；范围：纯模拟，不触网、不启动服务
+依据：快照源码（提交 724910d8）；假凭据仅为占位符；以下输出已脱敏，不含凭据原文。
+范围声明：本模拟只建模登录 + overview 与 D/E 入口门禁、公钥信任根验证、审批原子认领、锁覆盖整个模拟 E 操作、续租与接管原子互斥（共享互斥锁）、E 安全收尾控制流（成功/失败/异常三路）、水位追加式历史链接入 E 主流程与 run_id 分支、锁获取失败四态收尾、配置恢复互斥原子写入、初始化异常全覆盖、互斥锁释放结果检查、独立子进程临界区竞争与锁文件创建残留清理，不建模WAL/备份/恢复的真实执行；D/E 各有各的批，不自动跨越。模拟建模的是 MockScriptRun，不是真实修改后的脚本；146/146 不能升级为真实脚本安全验收通过。
+----------------------------------------------------------------------
+T01 PASS：登录 JSON 字段=['must_change_password', 'role', 'username']，无顶层 token（快照 app.py L189-193 证实）
+T02 PASS：单头/多头/合并串三形态均提取成功；getheader() 按标准库语义以 ', ' 合并返回（A2‘只取首值、会漏其余头’是错的，现予纠正）；合并串在正常形态下可恢复值，但是有损形态——值含逗号时被错切（真值 AB, CD=EF → 截成 AB、HttpOnly 丢失），故提取与属性检查必须走 getheaders() 列表
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+T03 PASS：登录→提取→overview 全链路通过；共用统一出口；带 Cookie 的请求只发往 http://127.0.0.1:18767
+T04 PASS：18768 请求发前被拒，已发送记录 0 条，无 Cookie 外流
+T05 PASS：标准 CookieJar 对 127.0.0.1:18768 仍附加 Cookie，证明 Cookie 不区分端口，客户端必须自 pin 端口
+T06 PASS：localhost 被拒（与 127.0.0.1 是不同 host），已发送 0 条
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+T07 PASS：302 不跟随；异端口请求 0 条；共发送 2 条（登录+探测）
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-no-cookie（不记录请求体）
+T08 PASS：无 Set-Cookie 即停止；overview 尝试 0 次
+T09 PASS：旧逻辑：login["token"] 报 KeyError: 'token'（与 14:35 一致）；L65 的 Cookie: session_token=<值> 被服务端 401 拒绝
+T10 PASS：捕获日志 6 条均不含凭据；误记值会被过滤器替换为 ***
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+T11 PASS：临时工作目录内新建文件 0 个；流程本身不写任何文件
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+T12 PASS：clear() 后内存凭据为 None，对象内无凭据残留
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-302（不记录请求体）
+T14 PASS：登录 302 不跟随；凭据未存入内存；overview 尝试 0 次
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-no-session（不记录请求体）
+T15 PASS：Set-Cookie 无 session 即停止；overview 尝试 0 次
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-no-httponly（不记录请求体）
+T16 PASS：session 缺 HttpOnly 即停止；overview 尝试 0 次
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-secure（不记录请求体）
+T17 PASS：带 Secure 的 Cookie 拒绝明文发送；已发送请求均不带 Cookie
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-dup-same（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+T18 PASS：重复设置值相同可接受（全链路通过）；值不同即歧义凭据、失败即停止
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+T19 PASS：overview 200 但 status 不符预期即停止（占位契约，真实字段待确认）
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+INFO S23 AUTH PASS：认证验证通过，清理与对账全部成功后写入 D 通过标记；WAL/备份/恢复未执行（模拟）
+T20 PASS：--auth-only：D 成功后正常退出；E 入口调用 0 次；E 操作计数器全 0（wal/备份/恢复/integrity/重启）；正式库基线核对已执行；共发送 2 条请求（登录+overview）
+T21 PASS：E 函数首行自检模式：auth-only 下直接调用 E 入口即拒绝；E 操作计数器全 0
+T22 PASS：--wal-restore 无 D 通过标记：E 入口拒绝；E 操作计数器全 0
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T23 PASS：门禁全开：E 入口记录 1 次；E 操作计数器仍全 0——模拟只建模门禁，不执行 WAL/备份/恢复
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-dup-httponly-mixed（不记录请求体）
+T24 PASS：重复 Cookie 一条有 HttpOnly、一条没有：逐条检查即停止；overview 尝试 0 次
+INFO 登录请求：POST http://127.0.0.1:18767/api/login-dup-httponly-ok（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+T25 PASS：重复 Cookie 两条都有 HttpOnly、同值：接受，全链路通过
+T26 PASS：无 flag：拒绝运行；已发送 0 条，无 Cookie 外流
+T27 PASS：有 D 标记、无 E 审批：拒绝；--wal-restore 参数本身不是审批；E 操作计数器全 0
+T28 PASS：E 审批绑定错误实例：拒绝；E 操作计数器全 0
+T29 PASS：E 审批绑定错误 D 标记：拒绝；E 操作计数器全 0
+T30 PASS：审批凭证过期（23:30 已过 23:00 有效期）：拒绝；E 操作计数器全 0
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T31 PASS：D 和 E 审批全部有效：仅证明可以通过门禁；E 操作计数器仍全 0，仍不执行真实 E 操作
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+INFO S23 AUTH PASS：认证验证通过，清理与对账全部成功后写入 D 通过标记；WAL/备份/恢复未执行（模拟）
+T32 PASS：auth-only 成功后 E 操作计数器为零；auth-only 不查 E 审批；正式库基线核对已执行
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T33 PASS：旧形状调用报 NameError（本模块无全局 MODE）；新形状显式传参：mode=auth-only 即拒绝，mode=wal-restore 门禁全开即进入、E 操作计数器仍全 0
+T34 PASS：旧标记重复使用：marker 与本次运行不一致，拒绝
+T35 PASS：D 标记 instance 与本次项目实例不一致，拒绝
+T36 PASS：标记篡改：result=fail 与 stage=X 两种子情形均拒绝
+T37 PASS：无效标记：None 与缺字段空对象均拒绝
+T38 PASS：E 审批批准人不全（缺 GT）：拒绝；E 操作计数器全 0
+T39 PASS：E 审批 stage 不是 E：拒绝；E 操作计数器全 0
+T40 PASS：伪造 approvers 字段：字段写双人、无签名（空 signatures 与删 signatures 键两种子情形）均拒绝；E 操作计数器全 0
+T41 PASS：伪造 approval_id：签发后改 approval_id，签名验证失败，拒绝；E 操作计数器全 0
+T42 PASS：修改签名内容：翻转签名一字节、改 approved_at 不重签两种子情形均拒绝；E 操作计数器全 0
+T43 PASS：只有凯哥签名（字段写双人）：缺 GT 签名，拒绝；E 操作计数器全 0
+T44 PASS：只有 GT 签名（字段写双人）：缺凯哥签名，拒绝；E 操作计数器全 0
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T45 PASS：两份签名均有效且绑定一致、样本绑定一致：仅通过门禁；E 操作计数器仍全 0，仍不执行真实 E 操作
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T46 PASS：旧审批凭证重复使用：第一次通过并记为已用，第二次拒绝；E 操作计数器全 0
+T47 PASS：审批撤销后：approval_id 在撤销清单里，拒绝；E 操作计数器全 0
+T48 PASS：时间无效或时区不一致：无时区、偏移非 +08:00、approved_at 不早于 expires_at、now 早于时间水位四种子情形均拒绝
+T49 PASS：expected 与实际实例不一致：直接调用与 main_entry 两种子情形均拒绝；E 操作计数器全 0
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+INFO S23 AUTH PASS：认证验证通过，清理与对账全部成功后写入 D 通过标记；WAL/备份/恢复未执行（模拟）
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T50 PASS：两次独立进程：D 写标记文件、E 只从文件加载（对象隔离、值一致），期望上下文由已验证签名的 E 审批组装，门禁通过、E 操作计数器全 0
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+INFO S23 AUTH PASS：认证验证通过，清理与对账全部成功后写入 D 通过标记；WAL/备份/恢复未执行（模拟）
+T51 PASS：E 自生成新 marker：与 D 文件里的 marker 不一致，拒绝——复现 GT 指出的 D/E 两次独立运行逻辑冲突
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+INFO S23 AUTH PASS：认证验证通过，清理与对账全部成功后写入 D 通过标记；WAL/备份/恢复未执行（模拟）
+T52 PASS：D 标记文件途中被改：marker 被改、基线摘要被改两种子情形均拒绝
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+INFO S23 AUTH PASS：认证验证通过，清理与对账全部成功后写入 D 通过标记；WAL/备份/恢复未执行（模拟）
+T53 PASS：恢复库样本被换：样本行缺失、样本行内容与 D 证据不符两种子情形均拒绝
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+INFO S23 AUTH PASS：认证验证通过，清理与对账全部成功后写入 D 通过标记；WAL/备份/恢复未执行（模拟）
+T54 PASS：运行实例不一致：E 的期望 run_id 与 D 标记文件、E 审批均不符，拒绝
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+T55 PASS：finally 对账失败、登录本身失败两种子情形：均抛错且磁盘上无 D 通过标记
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+T56 PASS：服务停止失败：抛错且磁盘上无 D 通过标记；实例未标记为已停止
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+T57 PASS：配置恢复失败：抛错且磁盘上无 D 通过标记；配置未标记为已恢复
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+T58 PASS：旧顺序对照：先写标记再 finally，对账失败后仍抛错，但磁盘上已留下 result=pass 的错误标记——证明 A4 参考实现 L330-334 的顺序缺陷
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+INFO S23 AUTH PASS：认证验证通过，清理与对账全部成功后写入 D 通过标记；WAL/备份/恢复未执行（模拟）
+T59 PASS：全部清理与对账成功后才写 D 通过标记：标记内容六项齐全（stage/result/marker/instance/run_id/基线摘要），返回仍为 {'auth': 'pass'}
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+T60 PASS：标记写入失败：抛错且磁盘上无有效标记；清理与对账本身已成功
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T61 PASS：指纹验证通过；E 入口全开（信任根闭环后验签才有意义）
+T62 PASS：攻击者替换公钥+审批（自签自验）被指纹检查拒绝：公钥指纹不符：凯哥 的公钥与登记指纹不一致，公钥可能已被替换（失败即停止）
+T63 PASS：只换公钥即拒绝：公钥指纹不符：凯哥 的公钥与登记指纹不一致，公钥可能已被替换（失败即停止）
+T64 PASS：未篡改指纹加载通过；篡改后摘要不符即拒绝：公钥指纹基线完整性不符：指纹文件可能被篡改（失败即停止）
+T65 PASS：指纹文件缺 GT 指纹即拒绝；信任对象未登记指纹即拒绝
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T66 PASS：双签名轮换通过：新密钥验签通过、旧审批指纹不符拒绝、单方签名轮换拒绝
+T67 PASS：无指纹检查时攻击者验签会通过（缺口实证）；有指纹检查时先行拒绝：公钥指纹不符：凯哥 的公钥与登记指纹不一致，公钥可能已被替换（失败即停止）
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T68 PASS：首次认领成功并落盘；二次认领被拒绝：审批已被认领：E-APPROVAL-20261201-001（失败即停止）
+T69 PASS：8 进程并发认领：恰 1 个成功、7 个拒绝、0 异常；认领记录落盘唯一（成功者 E-APPROVAL-20261201-001）
+T70 PASS：8 线程并发认领：恰 1 个成功、7 个拒绝、0 异常
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T71 PASS：认领写入失败即停止（认领记录写入失败：NotADirectoryError(20, 'Not a directory')（失败即停止））；修复后审批仍可认领
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T72 PASS：过期锁被打破，认领成功并落盘
+T73 PASS：live 锁占用时后来者被拒绝（认领锁被占用：另一 E 进程正在执行，拒绝并发认领（失败即停止））；持有者释放后锁消失
+T74 PASS：认领后崩溃：审批保持已用，新运行被拒绝：审批已被认领：E-APPROVAL-20261201-001（失败即停止）
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T75 PASS：恢复打破过期锁并清理临时文件，审批可重新认领
+T76 PASS：E 执行窗口内后来者取不到锁：认领锁被占用：另一 E 进程正在执行，拒绝并发认领（失败即停止）
+T77 PASS：双人撤销记录链完整，审批被撤销即拒绝：E 审批凭证已被撤销：E-APPROVAL-20261201-001（失败即停止）
+T78 PASS：单方签名撤销记录即拒绝：撤销记录缺少GT的确认签名（失败即停止）
+T79 PASS：删除一条撤销记录即断链拒绝：撤销日志断链：prev_hash 不符（失败即停止）
+T80 PASS：篡改撤销记录即拒绝：撤销记录凯哥的签名验证失败（失败即停止）
+T81 PASS：水位文件损坏即拒绝：时间水位无法解析（失败即停止）
+T82 PASS：水位文件缺失即拒绝：时间水位缺失：FileNotFoundError(2, 'No such file or directory')，须双批准重建基线（失败即停止）
+T83 PASS：崩溃残留 .tmp 被丢弃，最后一次好水位记录可用
+T84 PASS：水位值篡改即拒绝：时间水位哈希不符：记录可能被篡改（失败即停止）
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+INFO S23 AUTH PASS：认证验证通过，清理与对账全部成功后写入 D 通过标记；WAL/备份/恢复未执行（模拟）
+INFO E 入口已到达（模拟）：门禁全开，但不执行任何 E 操作
+T85 PASS：D 生成 run_id 一次（计数 1）；E 只加载 D 的 run_id，两端一致，入口全开
+INFO 登录请求：POST http://127.0.0.1:18767/api/login（不记录请求体）
+INFO 登录成功：HTTP 200；JSON 字段=['must_change_password', 'role', 'username']；Set-Cookie 已解析：session 存在，HttpOnly=是，值=<已脱敏，长度 24>（不记录原文）
+INFO overview 返回 HTTP 200，status=ok（模拟）
+INFO 内存凭据已清理
+INFO S23 AUTH PASS：认证验证通过，清理与对账全部成功后写入 D 通过标记；WAL/备份/恢复未执行（模拟）
+T86 PASS：run_id 不符即拒绝，且 E 未生成新 run_id（计数仍为 1）：D 通过标记 run_id 与本次运行实例不一致（失败即停止）
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T87 PASS：5 步 E 操作全程持锁（窗口内后来者被拒绝），操作完成并收尾后锁才释放：[('refused', '认领锁被占用：另一 E 进程正在执行，拒绝并发认领（失败即停止）')]
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+T88 PASS：中途失败即停、收尾三步执行、锁已释放、认领保持已用：integrity_check 失败（模拟）
+T89 PASS：双审批并发启动 E：恰 1 执行（[('executed', 'S23-RUN-20261201-001', 'e-executed')]）、1 拒绝；操作日志 5 行只含一个 run_id：[('refused', 'S23-RUN-20261201-002', '认领锁被占用：另一 E 进程正在执行，拒绝并发认领（失败即停止）'), ('executed', 'S23-RUN-20261201-001', 'e-executed')]
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T90 PASS：续租线程真实调用（不少于 2 次）、长 E 操作完成；不续租时过期复核失败
+T91 PASS：租约过期但持有进程存活：后来者被拒绝（认领锁租约过期但持有进程仍存活：不得打破，拒绝并发认领（失败即停止））；持有者释放后锁消失
+T92 PASS：接管 fencing 6（旧 5 + 1）；旧 fencing 复核失败、旧释放不动；本运行凭新 fencing 正常释放
+T93 PASS：8 进程同时接管：恰 1 成功（fencing 4）、7 拒绝，锁文件完好归属胜者
+T94 PASS：错 run_id / 错 fencing / 错 pid 的释放均不动；三项全符才释放
+T95 PASS：8 进程 SQLite 认领：恰 1 成功、7 拒绝，认领与已用镜像一致
+T96 PASS：删除最新历史记录即被链头比对发现：时间水位链头与锚点不一致：疑似回滚或篡改（失败即停止）
+T97 PASS：伪造链哈希自洽但锚点仍在 seq 2，回滚被链头比对发现：时间水位链头与锚点不一致：疑似回滚或篡改（失败即停止）
+T98 PASS：旧 .bak 冒充当前水位即被锚点比对发现：时间水位链头与锚点不一致：疑似回滚或篡改（失败即停止）
+T99 PASS：篡改锚点值与删除最新锚点行均被拒绝
+T100 PASS：有效 .bak 恢复成功（链头回到 seq 2）；过期 .bak 拒绝回滚
+T101 PASS：推进追加两行、seq 连续、两头一致；时间倒退即拒绝
+INFO E 操作（模拟）：wal_checkpoint
+T102 PASS：失锁后下一步即停、剩余阶段未执行；收尾失锁分支：停实例与只读对账执行、恢复配置跳过、对账结论不可信；认领保持已用、释放未动别人的锁：fencing 已失效：锁已被他人接管，本运行立即停止（失败即停止）
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T103 PASS：成功路径收尾三步全部执行、锁已释放：['停实例', '恢复配置', '正式库对账']
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T104 PASS：收尾先于释放：['teardown', 'release']
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+T105 PASS：5 个失败位置均收尾并释放：全部通过
+INFO E 操作（模拟）：wal_checkpoint
+T106 PASS：普通异常进收尾、原类型保留、锁已释放：磁盘写失败（模拟普通异常）
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T107 PASS：收尾失败即拒绝、操作已执行但不报成功、锁已释放：E 安全收尾失败：正式库对账失败：StageRefused('正式库前后对账失败：正式库或边车文件已变化（失败即停止）')
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+T108 PASS：原异常保留、收尾失败已记录、锁已释放：integrity_check 失败（模拟）
+T109 PASS：初始化失败即统一清理、无遗留锁：注入：读 fencing 失败
+T110 PASS：初始化失败即统一清理、无遗留锁：注入：续租线程启动失败
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T111 PASS：线程异常由主线程上报、不报成功、锁已释放：续租线程异常：OSError('注入：续租写盘失败')
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T112 PASS：线程卡住即不释放锁、不报成功；放开后退出、可人工释放
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T113 PASS：收尾失锁即拒绝并报人工恢复：恢复配置未执行、只读对账不可信、他人锁完好：E 安全收尾失败：收尾期间失锁：执行结果不可信，须人工恢复（失败即停止）
+T114 PASS：屏障同步竞争：恰 1 获胜（['takeover']），锁一致（{'acquired_at': '2026-12-02T16:46:52.752502+08:00', 'fencing': 2, 'lease_expires': '2026-12-02T16:46:54.752502+08:00', 'owner_pid': 7449, 'run_id': 'S23-RUN-TAKEOVER'}），互斥锁无残留
+T115 PASS：旧续租被拒绝、新锁原样保留
+T116 PASS：续租不改 fencing、复核通过、租约延长
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T117 PASS：历史链接入主流程：E 成功推进 seq=1，双链头一致
+T118 PASS：历史回滚即拒绝、E 计数为零、审批未认领：时间水位链头与锚点不一致：疑似回滚或篡改（失败即停止）
+T119 PASS：锚点回滚即拒绝、E 计数为零、审批未认领：时间水位链头与锚点不一致：疑似回滚或篡改（失败即停止）
+T120 PASS：同时回滚被 .bak 交叉核对拒绝、E 计数为零：时间水位备份比当前历史更新：疑似历史与锚点同时回滚（失败即停止）
+T121 PASS：有干扰时新意向完好、无干扰时陈旧意向删除
+T122 PASS：进程探活调用点唯一（_platform_alive），适配器行为正确
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T123 PASS：步间失锁：恢复配置跳过、只读对账不可信、拒绝并报人工恢复、他人锁完好
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T124 PASS：收尾前失锁：停实例与只读对账执行、恢复配置跳过、拒绝并报人工恢复
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T125 PASS：中途失锁：恢复配置写操作 0 次、新持有者配置值未被改写、拒绝并报人工恢复
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T126 PASS：未失锁回归：三步全部执行、最终成功、锁已释放
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T127 PASS：跨进程偷锁：恢复配置跳过、只读对账不可信、拒绝并报人工恢复、他人锁完好
+T128 PASS：4 进程同抢过期互斥锁：恰 1 获胜（pid=7737），其余 3 拒绝、胜者锁完好、释放后无残留
+T129 PASS：旧读数删除失败、新锁完好、重试超时拒绝、释放后无残留
+T130 PASS：按旧读数释放返回 False、他人锁完好
+T131 PASS：存活过期不打破、崩溃后经身份核验回收成功、释放后无残留
+T132 PASS：屏障同步续租与接管：恰 1 获胜（['renew-ok']），锁一致（{'acquired_at': '2026-12-02T16:47:20.027284+08:00', 'fencing': 1, 'lease_expires': '2026-12-02T16:47:24.530381+08:00', 'owner_pid': 7752, 'renew_nonce': '53b6ad3b7d7dbdd6', 'run_id': 'S23-RUN-20261201-001'}），互斥锁无残留
+T133 PASS：回收后 E 进入：恰 1 获胜（['S23-RUN-RACE-0']），其余 3 拒绝，锁归属胜者、互斥锁无残留
+T134 PASS：崩溃持有者恢复：父进程接管成功、新 fencing=2、互斥锁无残留
+T135 PASS：释放失败如实上报 False、他人锁完好、随后可回收重取、不永久死锁
+T136 PASS：接管后旧续租被拒绝、新锁原样保留
+T137 PASS：三重回滚到 .bak 状态：load() 按设计无法检出（seq=1 与 .bak 一致），边界已如实披露、防护责任在锚点目录 ACL
+T138 PASS：锚点不可写即拒绝、历史文件无半推进：锚点不可写：拒绝推进水位，历史未改动（IsADirectoryError(21, 'Is a directory')）
+T139 PASS：第二进程 0 写操作、不干扰第一进程（第一进程成功、配置 1 次 ORIGINAL）
+T140 PASS：取锁后初始化失败：两子情形均受限收尾、0 写操作、锁已释放
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T141 PASS：检查后接管：替换被拒绝、新持有者配置完好、临时文件已丢弃
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T142 PASS：互斥锁覆盖写全程：竞争方 0.5 秒超时拒绝、本进程写 1 次成功
+T143 PASS：初始化 RuntimeError：受限收尾、0 写操作、锁已释放、原异常保留
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T144 PASS：独立子进程竞争方 0.5 秒超时拒绝、本进程写 1 次成功
+INFO E 操作（模拟）：wal_checkpoint
+INFO E 操作（模拟）：backup_copy
+INFO E 操作（模拟）：restore_copy
+INFO E 操作（模拟）：integrity_check
+INFO E 操作（模拟）：restart
+INFO E 操作已执行（模拟）：wal_checkpoint, backup_copy, restore_copy, integrity_check, restart
+T145 PASS：互斥锁释放失败：已记录、拒绝并报人工恢复、互斥锁仍在
+T146 PASS：锁文件创建残留清理：四子情形均按身份核实规则处理
+T13 PASS：运行输出全文不含凭据原文与测试私钥
+----------------------------------------------------------------------
+汇总：146/146 通过；退出码 0
