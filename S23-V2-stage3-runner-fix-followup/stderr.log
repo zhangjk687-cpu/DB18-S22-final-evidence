@@ -1,0 +1,23 @@
+test_R10_fixture_only_and_crashing_child (__main__.EvidenceTests.test_R10_fixture_only_and_crashing_child) ... ok
+test_R1_generated_ids (__main__.EvidenceTests.test_R1_generated_ids) ... ok
+test_R2_separate_directories (__main__.EvidenceTests.test_R2_separate_directories) ... ok
+test_R3_conflict (__main__.EvidenceTests.test_R3_conflict) ... ok
+test_R4_failed_evidence_retained (__main__.EvidenceTests.test_R4_failed_evidence_retained) ... ok
+test_R5_before_hash (__main__.EvidenceTests.test_R5_before_hash) ... ok
+test_R6_classifies_changes (__main__.EvidenceTests.test_R6_classifies_changes) ... ok
+test_R7_repeat_same_id (__main__.EvidenceTests.test_R7_repeat_same_id) ... ok
+test_R8_exclusive_log_writes (__main__.EvidenceTests.test_R8_exclusive_log_writes) ... ok
+test_R8_same_account_external_write_and_delete_are_possible (__main__.EvidenceTests.test_R8_same_account_external_write_and_delete_are_possible) ... ok
+test_R9_preserves_failure_progress (__main__.EvidenceTests.test_R9_preserves_failure_progress) ... ok
+test_default_layout_runs_all_seven_fixtures (__main__.EvidenceTests.test_default_layout_runs_all_seven_fixtures) ... ok
+test_incomplete_layout_rejects_before_launch (__main__.EvidenceTests.test_incomplete_layout_rejects_before_launch) ... Traceback (most recent call last):
+  File "D:\S23-V2-runner-followup-20261203\run_all.py", line 75, in run
+    raise FileNotFoundError(f"Missing experiment scripts in {scripts_dir}: {', '.join(missing)}")
+FileNotFoundError: Missing experiment scripts in D:\S23-V2-runner-followup-20261203\tmpxs7qcbvc\S23-V2-phase3: exp_p1_claim_lease_fencing.py, exp_p2_mutex_paths.py, exp_p3_e_steps.py, exp_p4_clock.py, exp_p5_liveness.py, exp_p6_alert.py, exp_p7_backup_wal.py
+
+ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.824s
+
+OK
