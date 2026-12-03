@@ -1,0 +1,48 @@
+test_R10_fixture_only_and_crashing_child (__main__.EvidenceTests.test_R10_fixture_only_and_crashing_child) ... ok
+test_R1_generated_ids (__main__.EvidenceTests.test_R1_generated_ids) ... ERROR
+test_R2_separate_directories (__main__.EvidenceTests.test_R2_separate_directories) ... ok
+test_R3_conflict (__main__.EvidenceTests.test_R3_conflict) ... ok
+test_R4_failed_evidence_retained (__main__.EvidenceTests.test_R4_failed_evidence_retained) ... ok
+test_R5_before_hash (__main__.EvidenceTests.test_R5_before_hash) ... ok
+test_R6_classifies_changes (__main__.EvidenceTests.test_R6_classifies_changes) ... ok
+test_R7_repeat_same_id (__main__.EvidenceTests.test_R7_repeat_same_id) ... ok
+test_R8_exclusive_log_writes (__main__.EvidenceTests.test_R8_exclusive_log_writes) ... ok
+test_R9_preserves_failure_progress (__main__.EvidenceTests.test_R9_preserves_failure_progress) ... ok
+
+======================================================================
+ERROR: test_R1_generated_ids (__main__.EvidenceTests.test_R1_generated_ids)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\S23-V2-runner-fix-20261203\test_run_all.py", line 37, in test_R1_generated_ids
+    self.assertEqual(run_all.main(), 0)
+                     ~~~~~~~~~~~~^^
+  File "D:\S23-V2-runner-fix-20261203\run_all.py", line 127, in main
+    return run(args.workdir, args.evidence, run_id)
+  File "C:\Users\�Ը�\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\�Ը�\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\�Ը�\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1247, in _execute_mock_call
+    result = effect(*args, **kwargs)
+  File "D:\S23-V2-runner-fix-20261203\test_run_all.py", line 35, in <lambda>
+    run_all, "run", side_effect=lambda w, e, key: seen.append(key) or self.run_fake(key)
+                                                                      ~~~~~~~~~~~~~^^^^^
+  File "D:\S23-V2-runner-fix-20261203\test_run_all.py", line 26, in run_fake
+    return run_all.run(self.work, self.logs, key, self.scripts, self.root)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\�Ը�\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1176, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\�Ը�\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1180, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\�Ը�\AppData\Local\Programs\Python\Python314\Lib\unittest\mock.py", line 1247, in _execute_mock_call
+    result = effect(*args, **kwargs)
+TypeError: EvidenceTests.test_R1_generated_ids.<locals>.<lambda>() takes 3 positional arguments but 5 were given
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.533s
+
+FAILED (errors=1)
