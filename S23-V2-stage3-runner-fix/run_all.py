@@ -55,7 +55,7 @@ def _raise(error):
 def run(workdir, evidence, run_id, scripts=SCRIPTS, here=None):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,95}", run_id):
         raise ValueError("Invalid run ID")
-    here = here or Path(__file__).resolve().parent
+    scripts_dir = here if here is not None else Path(__file__).resolve().parent.parent / "S23-V2-phase3"
     workdir, evidence = workdir.resolve(), evidence.resolve()
     if workdir == evidence or workdir in evidence.parents or evidence in workdir.parents:
         raise ValueError("Work and evidence directories must be separate")
@@ -70,6 +70,9 @@ def run(workdir, evidence, run_id, scripts=SCRIPTS, here=None):
     stage = "preflight"
     exit_code = 1
     try:
+        missing = [name for _, name in scripts if not (scripts_dir / name).is_file()]
+        if missing:
+            raise FileNotFoundError(f"Missing experiment scripts in {scripts_dir}: {', '.join(missing)}")
         workdir.mkdir(parents=True, exist_ok=True)
         before = inventory(workdir)
         record(out / "before.json", before)
@@ -79,7 +82,7 @@ def run(workdir, evidence, run_id, scripts=SCRIPTS, here=None):
             stdout = out / f"{pkg}-stdout.log"
             stderr = out / f"{pkg}-stderr.log"
             with stdout.open("xb") as output, stderr.open("xb") as errors:
-                proc = subprocess.run([sys.executable, str(here / script), str(workdir)],
+                proc = subprocess.run([sys.executable, str(scripts_dir / script), str(workdir)],
                                       stdout=output, stderr=errors, timeout=600)
             output_text = stdout.read_bytes()
             entry = {"script": script, "exit_code": proc.returncode,

@@ -1,7 +1,7 @@
-# S23-V2 第三阶段日志保护：正式运行入口
+# 正式入口
 
-唯一正式入口为 [S23-V2-stage3-runner-fix-followup/run_all.py](../S23-V2-stage3-runner-fix-followup/run_all.py)。请使用完整仓库工作树，以便入口找到相邻的 `S23-V2-phase3` 原始实验脚本。
+唯一正式入口为 `S23-V2-stage3-runner-fix/run_all.py`。使用完整仓库工作树，运行器从同级 `S23-V2-phase3` 定位七个实验脚本。
 
-本目录的 `run_all.py` 为历史修复版本，仅供审计，已停止使用。
+正式入口逐字节同步自已验证的 followup 版本。入口 SHA-256：92FF37B051575A7E394CF6EFE17B52EE5EA9DCCEB47142CF88E089CB096299A8。
 
-[GT 复核的固定提交](https://github.com/zhangjk687-cpu/DB18-S22-final-evidence/commit/271d745d05f403764f85f65fcb2e0ee70d0c7820)对应 13 项专项测试通过。OS 权限级保护仍为 DEFER。运行原有实验和第四阶段实机测试须遵守各自审批边界；本公告仅统一入口。
+本次回归 13/13 通过，套件退出码 0。见 sync-stdout.log、sync-stderr.log、sync-exit-code.txt。followup 目录保留为独立验证证据。OS 权限级保护仍为 DEFER，第四阶段继续冻结。
