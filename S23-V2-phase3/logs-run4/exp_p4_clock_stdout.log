@@ -1,0 +1,18 @@
+== P4 可信时钟与启动代次（V2-35） ==
+workdir=/tmp/s23v2_p3_verify
+[PASS] P4-#35 认领后单调时钟剩余 ≈ 120000ms -- remaining=120000 ms
+[PASS] P4-#35 2 秒后剩余减少约 2000ms（单调时钟度量） -- remaining=118005 ms (delta=1995)
+[PASS] P4-#35 续租真正更新 lease_mono_expires（SQL 读写） -- mono_exp 120000 -> 122040
+[PASS] P4-#35 墙钟回拨 600 秒，单调时钟剩余不变（不延长租约） -- before=120000 after=120000
+[PASS] P4-#35 数据库内 UTC 到期时间不受回拨注入影响 -- lease_expires=2026-12-03T05:37:12.306031Z
+[PASS] P4-#35 重启后 boot_id 变化 -- boot-1796261365 -> boot-7ddf6e68
+[PASS] P4-#35 重启后单调时钟归零 -- mono_now=0 ms
+[PASS] P4-#35 重启后旧租约 boot_id 不一致，不得重算剩余时间 -- remaining=None match=False
+[PASS] P4-#35 重启后旧租约续租被拒绝（一律进恢复门） 
+[PASS] P4-#35 时钟跳变 30 秒超过 5 秒阈值，判定为时钟异常 -- skew=30.0s threshold=5s
+[PASS] P4-#35 时钟异常时拒绝自动接管（不延长旧进程执行权） -- takeover refused while skewed
+[PASS] P4-#35 15ms 量化下 500ms 间隔测量误差 < 30ms -- delta=495 ms
+[PASS] P4-#35 单调时钟读数为量化步长的倍数 -- mono=495
+[PASS] P4-#35 分辨率误差占 120 秒租约 < 0.02%% -- ratio=0.000125
+[PASS] P4-#35 接管写入新持有者 boot_id / lease_mono_start / lease_mono_expires -- owner=2222 boot=boot-1796261365 mono=0..120000
+== P4 小结：共 15 项，通过 15 项，失败 0 项 ==

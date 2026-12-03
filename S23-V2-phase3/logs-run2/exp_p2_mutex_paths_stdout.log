@@ -1,0 +1,39 @@
+== P2 Windows Mutex 两条恢复路径（模拟） ==
+workdir=/tmp/s23v2_p3_run2
+[PASS] P2-#31 旧进程取得互斥锁 -- wait=0
+[PASS] P2-#31 新进程收到 WAIT_ABANDONED -- wait=128 reported=True
+[PASS] P2-#31 第一个发现者把标志写入 recovery_flags 
+[PASS] P2-#23 恢复门核对通过（E1 可跳过、E2 待重做） -- gate passed: {'E1': ('skip', 'completed + artifact re-verified'), 'E2': ('redo-or-recovery', 'status=pending: must re-check per adjudication table, never skip')}
+[PASS] P2-#23 旧进程存活判定为 dead -- dead
+[PASS] P2-#23 恢复清单通过后接管，Fencing +1 -- fencing=2
+[PASS] P2-#29 旧进程取得互斥锁 
+[PASS] P2-#29 两步之间死亡不产生 WAIT_ABANDONED（收到 WAIT_OBJECT_0） -- wait=0
+[PASS] P2-#30 检测到旧进程身份已死亡 -- dead
+[PASS] P2-#29 路径 B 查到 E1 completed / E2 pending -- {'E1': ('completed', 'sha:E1'), 'E2': ('pending', None)}
+[PASS] P2-#30 进入统一恢复门并通过 -- gate passed: {'E1': ('skip', 'completed + artifact re-verified'), 'E2': ('redo-or-recovery', 'status=pending: must re-check per adjudication table, never skip')}
+[PASS] P2-#9 两步之间终止后接管成功，Fencing +1 -- fencing=2
+[PASS] P2-#8 旧进程持锁 
+[FAIL] P2-#8 旧进程持锁期间挂起，接管等待超时拒绝 -- wait=0 waited=0.00s
+[PASS] P2-#8 旧进程恢复释放后，新进程可取锁 
+[PASS] P2-#10 旧进程临界区内核验通过 
+[PASS] P2-#10 写入中挂起，接管无法插入临界区 -- wait=[258]
+[PASS] P2-#10 旧进程恢复后写完该步，下一步前重核通过 
+[PASS] P2-#22 挂起但仍存活判定为 alive -- alive
+[PASS] P2-#22 挂起但存活，拒绝接管 
+[PASS] P2-#24 PID 复用（创建时间不同）判定 unknown / fail-closed -- unknown: PID reused: created mismatch -> fail-closed
+[PASS] P2-#24 PID + 创建时间同时匹配才算同一进程 -- alive
+[PASS] P2-#32 持有线程取得互斥锁 
+[PASS] P2-#32 等待者收到 WAIT_ABANDONED 
+[PASS] P2-#32 标记写入失败（SQLite 损坏） 
+[PASS] P2-#32 标记未落盘：零 E 操作 
+[PASS] P2-#32 标记未落盘时锁不得释放（第三者取锁超时） -- wait=[258]
+[PASS] P2-#33 持有线程取得互斥锁 
+[PASS] P2-#33 第一等待者收到 WAIT_ABANDONED 
+[PASS] P2-#33 下一等待者重新收到 WAIT_ABANDONED 
+[PASS] P2-#33 恢复标记仍未落盘 
+[PASS] P2-#33 标记未落盘时不得继续 E（恢复门未通过即拒绝） -- gate requires flag persisted first
+[PASS] P2-#34 SQLite 损坏时独立记录仍写入 1 条 -- rows=1
+[PASS] P2-#34 记录含 run_id / 失败原因 / 时间 
+[PASS] P2-#34 独立路径写失败有可观察信号 
+== P2 小结：共 35 项，通过 34 项，失败 1 项 ==
+  FAIL: P2-#8 旧进程持锁期间挂起，接管等待超时拒绝 -- wait=0 waited=0.00s

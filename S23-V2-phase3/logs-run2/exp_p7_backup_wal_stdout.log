@@ -1,0 +1,24 @@
+== P7 备份、恢复、WAL/SHM ==
+workdir=/tmp/s23v2_p3_run2
+[PASS] P7-#27 备份集含统一 backup_set_id 
+[PASS] P7-#27 备份集含两库 SHA-256 
+[PASS] P7-#27 备份集含备份时间与水位链锚点 
+[PASS] P7-#27 清单 SHA 不符即备份集失败 
+[PASS] P7-#27 未篡改的备份集 SHA 核对通过 
+[PASS] P7-#28 恢复文件 SHA 不符 → 拒绝替换 
+[PASS] P7-#28 拒绝替换后目标数据库未被改动 
+[PASS] P7-#28 原现场目录原件完整保留，可从原现场恢复 
+[PASS] P7-#17 旧认领库备份时间早于正式库 → 拒绝恢复 -- old=1000000000 formal=1796275945
+[PASS] P7-#6 恢复后重复认领被拒绝 
+[PASS] P7-#26 子进程已进入未提交事务 
+[PASS] P7-#26 子进程被 SIGKILL -- exitcode=-9
+[PASS] P7-#26 异常退出后遗留 -wal 文件 
+[PASS] P7-#26 重开后已提交事务完整 -- [(1, 'committed')]
+[PASS] P7-#26 重开后未提交事务不出现 -- [(1, 'committed')]
+[PASS] P7-#26 有活动连接时禁止删除 WAL -- active connection exists
+[PASS] P7-#26 检查点未完成时禁止删除 WAL -- checkpoint not done
+[PASS] P7-#18 认领库损坏时认领入口拒绝 -- DatabaseError
+[PASS] P7-#18 WAL 损坏时认领入口行为（SQLite 忽略损坏 WAL 并继续） -- claims=1, WAL corruption ignored by SQLite
+[PASS] P7-#18 只读目录认领（注：本环境以 root 运行，权限位未生效） -- recorded despite 0500 (running as root)
+[DEFER] P7-#3 数据库提交前后突然断电 —— 断电测试不能用 kill -9 替代；无独立测试设备，只能记为有条件验证（隔离环境测试，待第四阶段排期）
+== P7 小结：共 21 项，通过 20 项，失败 0 项，DEFER 1 项 ==

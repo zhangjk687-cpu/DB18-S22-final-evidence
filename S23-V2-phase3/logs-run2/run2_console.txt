@@ -1,0 +1,19 @@
+== S23-V2 第三阶段总运行 ==
+python=3.12.3 sqlite=3.45.1
+platform=Linux-7.0.0-44-generic-x86_64-with-glibc2.39
+workdir=/tmp/s23v2_p3_run2
+--- 运行 P1 (exp_p1_claim_lease_fencing.py) ---
+P1 退出码=0 PASS=40 FAIL=0 DEFER=0 日志=/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/logs/exp_p1_claim_lease_fencing_stdout.log
+--- 运行 P2 (exp_p2_mutex_paths.py) ---
+P2 退出码=1 PASS=34 FAIL=1 DEFER=0 日志=/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/logs/exp_p2_mutex_paths_stdout.log
+--- 运行 P3 (exp_p3_e_steps.py) ---
+P3 退出码=0 PASS=24 FAIL=0 DEFER=0 日志=/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/logs/exp_p3_e_steps_stdout.log
+--- 运行 P4 (exp_p4_clock.py) ---
+P4 退出码=1 PASS=14 FAIL=1 DEFER=0 日志=/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/logs/exp_p4_clock_stdout.log
+--- 运行 P5 (exp_p5_liveness.py) ---
+P5 退出码=0 PASS=12 FAIL=0 DEFER=0 日志=/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/logs/exp_p5_liveness_stdout.log
+--- 运行 P6 (exp_p6_alert.py) ---
+P6 退出码=0 PASS=7 FAIL=0 DEFER=3 日志=/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/logs/exp_p6_alert_stdout.log
+--- 运行 P7 (exp_p7_backup_wal.py) ---
+P7 退出码=0 PASS=20 FAIL=0 DEFER=1 日志=/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/logs/exp_p7_backup_wal_stdout.log
+== 总计：PASS=151 FAIL=2 DEFER=4，失败脚本 2 个 ==

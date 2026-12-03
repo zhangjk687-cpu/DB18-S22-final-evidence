@@ -1,0 +1,15 @@
+== P5 进程存活判断（V2-36） ==
+workdir=/tmp/s23v2_p3_verify
+[PASS] P5-#36 退出码 259 但进程已终止 → 判定 dead（不凭 259 判定存活） -- dead: WAIT_OBJECT_0: terminated (exit_code=259, 259 alone is not proof)
+[PASS] P5-#36 旧规则（只看退出码 259）会误判存活——证明旧规则错误 -- old rule: alive=True
+[PASS] P5-#36 仍在运行 → WAIT_TIMEOUT → alive -- alive: WAIT_TIMEOUT: still running
+[PASS] P5-#36 等待返回异常 → unknown / fail-closed -- unknown: wait returned unexpected value -> fail-closed
+[PASS] P5-#24 PID 相同但创建时间不同 → unknown / fail-closed -- unknown: PID reused: created mismatch -> fail-closed
+[PASS] P5-#24 PID + 创建时间同时匹配才算同一进程 -- alive
+[PASS] P5 进程不存在（ERROR_INVALID_PARAMETER 87）→ dead -- dead: process not in table (ERROR_INVALID_PARAMETER 87)
+[PASS] P5 真实进程运行中：waitpid(WNOHANG) 返回 (0, 0)（对应 WAIT_TIMEOUT） -- waitpid=(0, 0)
+[PASS] P5 真实进程终止后已被收割（对应 WAIT_OBJECT_0：进程对象已 signaled） 
+[PASS] P5 真实进程 returncode=-9（SIGKILL），与模拟的 exit_code 259 情形不同 -- returncode=-9
+[PASS] P5 判定顺序：先 WaitForSingleObject → WAIT_OBJECT_0（已终止） -- wait=0
+[PASS] P5 退出码只作辅助核对（exit_code=0 不改变已终止判定） -- exit_code=0
+== P5 小结：共 12 项，通过 12 项，失败 0 项 ==

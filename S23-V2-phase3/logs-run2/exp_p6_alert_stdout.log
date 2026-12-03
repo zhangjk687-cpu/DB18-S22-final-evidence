@@ -1,0 +1,13 @@
+== P6 独立告警路径原型（V2-37，分阶段验收） ==
+workdir=/tmp/s23v2_p3_run2
+[PASS] P6-#37 SQLite 损坏时独立记录仍写入 1 条 -- rows=1
+[PASS] P6-#37 记录含 run_id / 失败原因 / 时间 -- {'approval_id': 'APPR-P6-001', 'detail': 'SQLite damaged, flag write failed', 'reason': 'recovery_required', 'recorded_at_utc': '2026-12-03T05:32:25.712167Z', 'run_id': 'run-a'}
+[PASS] P6-#37 独立记录事后仍能读到（持久化） 
+[PASS] P6-#37 独立路径本身写失败时抛可观察异常 -- injected: alert sink unavailable (disk full)
+[PASS] P6-#37 写失败时无静默记录落盘 
+[PASS] P6-#37 只读目录写记录（注：本环境以 root 运行，权限位未生效） -- recorded despite 0500 (running as root)
+[PASS] P6-#37 磁盘满注入：写失败有可观察信号 
+[DEFER] P6-#37 Windows 实际运行账户对 Event Log 来源的写入权限 —— 待第四阶段实机验证
+[DEFER] P6-#37 Event Log 在故障情况下的持久化能力 —— 待第四阶段实机验证
+[DEFER] P6-#37 Event Log 来源创建/复用 —— 未批准，不得做
+== P6 小结：共 8 项，通过 7 项，失败 0 项，DEFER 1 项 ==

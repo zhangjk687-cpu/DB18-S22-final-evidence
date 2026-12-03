@@ -1,0 +1,20 @@
+== P7 备份、恢复、WAL/SHM ==
+workdir=/tmp/s23v2_p3_run1
+[PASS] P7-#27 备份集含统一 backup_set_id 
+[PASS] P7-#27 备份集含两库 SHA-256 
+[PASS] P7-#27 备份集含备份时间与水位链锚点 
+
+--- stderr ---
+Traceback (most recent call last):
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/exp_p7_backup_wal.py", line 298, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/exp_p7_backup_wal.py", line 280, in main
+    test_v2_27(workdir)
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/exp_p7_backup_wal.py", line 94, in test_v2_27
+    ok = all(sha256_file(v["path"]) == v["sha256"] for v in bad["files"].values())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/exp_p7_backup_wal.py", line 94, in <genexpr>
+    ok = all(sha256_file(v["path"]) == v["sha256"] for v in bad["files"].values())
+                         ~^^^^^^^^
+KeyError: 'path'

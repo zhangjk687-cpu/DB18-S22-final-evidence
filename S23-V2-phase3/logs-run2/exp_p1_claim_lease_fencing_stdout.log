@@ -1,0 +1,43 @@
+== P1 SQLite 认领、租约、Fencing 原型 ==
+workdir=/tmp/s23v2_p3_run2
+[PASS] P1-#1 worker exit code 0 (pid 39867) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39868) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39869) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39870) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39871) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39872) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39873) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39874) -- exitcode=0
+[PASS] P1-#1 8 进程同时认领恰 1 成功 -- ok=1 refused=7 error=0
+[PASS] P1-#1 其余 7 进程均被拒绝 -- refused=7
+[PASS] P1-#1 库内只有 1 行认领记录 + 1 行租约 -- claims=1 leases=1
+[PASS] P1-#1 consumed 派生视图可见该审批 
+[PASS] P1-#19 V2-19 worker 退出码 0 -- exitcode=0 outs=[('rolled-back', 39883, 'injected crash after claims insert (rolled back)')]
+[PASS] P1-#19 V2-19 两条记录都回滚，库内无半写认领行 -- claims=0 leases=0
+[PASS] P1-#19 V2-19 审批可重新认领 
+[PASS] P1-#20 V2-20 worker 退出码 0 -- exitcode=0 outs=[('rolled-back', 39885, 'injected crash before COMMIT (rolled back)')]
+[PASS] P1-#20 V2-20 两条记录都回滚，库内无半写认领行 -- claims=0 leases=0
+[PASS] P1-#20 V2-20 审批可重新认领 
+[PASS] P1-#21 V2-21 worker 退出码 0 -- exitcode=0 outs=[]
+[PASS] P1-#21 COMMIT 后立即杀进程：两条记录同时存在 -- claims=1 leases=1
+[PASS] P1-#21 COMMIT 后租约行可续租 -- fencing=1
+[PASS] P1-#2 子进程已进入认领事务 
+[PASS] P1-#2 子进程被 SIGKILL（signal 9） -- exitcode=-9
+[PASS] P1-#2 未提交事务回滚，库内无半写认领行 -- claims=0
+[PASS] P1-#2 审批可重新认领 
+[PASS] P1 续租成功，fencing 不变 -- fencing=1
+[PASS] P1 续租更新 lease_mono_expires（三个字段真正读写） -- mono_exp 120000 -> 120045
+[PASS] P1 非持有者续租被拒绝 
+[PASS] P1 租约未过期接管被拒绝 
+[PASS] P1 持有者存活时接管被拒绝 
+[PASS] P1 恢复核验未通过接管被拒绝 
+[PASS] P1 接管成功 fencing 1->2 -- fencing=2
+[PASS] P1 接管写入新持有者 boot_id / lease_mono_start -- owner=2222 boot=boot-1796261365 mono_start=45 now=45
+[PASS] P1-#4 旧进程 fencing 复核失败即停 
+[PASS] P1-#5 旧进程续租因 fencing 不符失败 
+[PASS] P1 新持有者 fencing 复核通过 
+[PASS] P1 两进程并发接管恰 1 成功（4 进程） -- ok=1 refused=3 outs=[('ok', 39890, 2), ('refused', 39893, 'takeover refused: lease not expired'), ('refused', 39891, 'takeover refused: lease not expired'), ('refused', 39892, 'takeover refused: lease not expired')]
+[PASS] P1 接管后 fencing 恰为 2 -- fencing=[2]
+[PASS] P1-#16 续租最坏等待 < 40 秒（续租间隔） -- waited=3.034s (busy_timeout=5000ms, blocker held 3s)
+[PASS] P1-#12 认领不被续租写事务无限阻塞（T112 回归） -- claim waited=2.032s
+== P1 小结：共 40 项，通过 40 项，失败 0 项 ==

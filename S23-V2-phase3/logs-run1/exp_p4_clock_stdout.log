@@ -1,0 +1,17 @@
+== P4 可信时钟与启动代次（V2-35） ==
+workdir=/tmp/s23v2_p3_run1
+[PASS] P4-#35 认领后单调时钟剩余 ≈ 120000ms -- remaining=120000 ms
+[PASS] P4-#35 2 秒后剩余减少约 2000ms（单调时钟度量） -- remaining=118005 ms (delta=1995)
+
+--- stderr ---
+Traceback (most recent call last):
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/exp_p4_clock.py", line 205, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/exp_p4_clock.py", line 189, in main
+    test_mono_remaining(workdir)
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/exp_p4_clock.py", line 69, in test_mono_remaining
+    store.renew("APPR-P4-001", "run-a", 1111, "2026-12-03T00:00:00Z", clock)
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/s23v2_proto.py", line 234, in renew
+    raise FencingError("renew lease expired")
+s23v2_proto.FencingError: renew lease expired

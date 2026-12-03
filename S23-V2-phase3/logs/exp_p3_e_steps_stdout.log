@@ -1,0 +1,27 @@
+== P3 E1～E5 五步恢复故障注入 ==
+workdir=/tmp/s23v2_p3_verify
+[PASS] P3-E1 长读事务期间检查点 busy!=0（停在读者 end mark 处） -- busy=1 log=19 checkpointed=19
+[PASS] P3-E1 检查点失败即按未完成处理（不把部分推进当成完成） 
+[PASS] P3-E1 读事务关闭后检查点完成 busy=0/log=0/checkpointed=log -- busy=0 log=0 checkpointed=0
+[PASS] P3-E1 步骤 running 不得跳过（须按裁定表重做） -- ('redo-or-recovery', 'status=running: must re-check per adjudication table, never skip')
+[PASS] P3-E1 重做检查点并核对通过后才记 completed 
+[PASS] P3-E2 改名完成但 completed 未提交：备份文件已落盘 
+[PASS] P3-E2 备份 SHA 与清单一致、备份集身份一致 → 可核对为 completed -- ('verify-complete', 'status=running but artifact re-verified -> may mark completed')
+[PASS] P3-E2 核对通过后补记 completed（不得凭文件存在直接跳过） 
+[PASS] P3-E2 备份 SHA 与清单不符 → recovery_required，不得跳过 -- ('recovery_required', 'status=running but artifact mismatch -> recovery_required')
+[PASS] P3-E2 不符的备份须废弃重做（从 E2 重做，不直接跳过） -- discard /tmp/s23v2_p3_verify/p3_e2_bak2/formal.db.bs-run-e2b.bak, redo E2
+[PASS] P3-E3 原现场完整（原数据库与伴生文件在原现场目录） 
+[PASS] P3-E3 目标数据库当前状态与恢复前记录一致 
+[PASS] P3-E3 恢复文件 SHA 与备份集一致 
+[PASS] P3-E3 恢复文件 SHA 不符即停止，不得继续替换 
+[PASS] P3-E3 替换失败后原现场仍可恢复（原件未丢弃） 
+[PASS] P3-E3 步骤 running 不得跳过 -- ('redo-or-recovery', 'status=running: must re-check per adjudication table, never skip')
+[PASS] P3-E4 旧进程留下的检查结果为 ok（仅作对照） 
+[PASS] P3-E4 当场重新执行只读完整性检查 -- integrity_check=ok
+[PASS] P3-E4 破坏的检查对象 integrity_check 不通过（不得冒充本次检查） -- error: file is not a database
+[PASS] P3-E4 步骤 running 不得跳过 -- ('redo-or-recovery', 'status=running: must re-check per adjudication table, never skip')
+[PASS] P3-E5 服务启动后端口监听存在 -- port=18799
+[PASS] P3-E5 服务停止后端口监听为空 -- port=18799
+[PASS] P3-E5 步骤 running 不得跳过，须按实际端口状态裁定 -- ('redo-or-recovery', 'status=running: must re-check per adjudication table, never skip')
+[PASS] P3-E5 服务状态与记录不符即按未完成处理（人工恢复告警） 
+== P3 小结：共 24 项，通过 24 项，失败 0 项 ==

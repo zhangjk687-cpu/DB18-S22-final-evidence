@@ -1,0 +1,72 @@
+{
+  "environment": {
+    "python": "3.12.3",
+    "python_full": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "sqlite": "3.45.1",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39"
+  },
+  "workdir": "/tmp/s23v2_p3_run2",
+  "packages": {
+    "P1": {
+      "script": "exp_p1_claim_lease_fencing.py",
+      "exit_code": 0,
+      "pass": 40,
+      "fail": 0,
+      "defer": 0,
+      "stdout_log": "exp_p1_claim_lease_fencing_stdout.log"
+    },
+    "P2": {
+      "script": "exp_p2_mutex_paths.py",
+      "exit_code": 1,
+      "pass": 34,
+      "fail": 1,
+      "defer": 0,
+      "stdout_log": "exp_p2_mutex_paths_stdout.log"
+    },
+    "P3": {
+      "script": "exp_p3_e_steps.py",
+      "exit_code": 0,
+      "pass": 24,
+      "fail": 0,
+      "defer": 0,
+      "stdout_log": "exp_p3_e_steps_stdout.log"
+    },
+    "P4": {
+      "script": "exp_p4_clock.py",
+      "exit_code": 1,
+      "pass": 14,
+      "fail": 1,
+      "defer": 0,
+      "stdout_log": "exp_p4_clock_stdout.log"
+    },
+    "P5": {
+      "script": "exp_p5_liveness.py",
+      "exit_code": 0,
+      "pass": 12,
+      "fail": 0,
+      "defer": 0,
+      "stdout_log": "exp_p5_liveness_stdout.log"
+    },
+    "P6": {
+      "script": "exp_p6_alert.py",
+      "exit_code": 0,
+      "pass": 7,
+      "fail": 0,
+      "defer": 3,
+      "stdout_log": "exp_p6_alert_stdout.log"
+    },
+    "P7": {
+      "script": "exp_p7_backup_wal.py",
+      "exit_code": 0,
+      "pass": 20,
+      "fail": 0,
+      "defer": 1,
+      "stdout_log": "exp_p7_backup_wal_stdout.log"
+    }
+  },
+  "totals": {
+    "pass": 151,
+    "fail": 2,
+    "defer": 4
+  }
+}

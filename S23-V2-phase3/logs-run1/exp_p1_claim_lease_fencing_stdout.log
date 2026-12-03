@@ -1,0 +1,41 @@
+== P1 SQLite 认领、租约、Fencing 原型 ==
+workdir=/tmp/s23v2_p3_run1
+[PASS] P1-#1 worker exit code 0 (pid 39745) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39746) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39747) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39748) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39749) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39750) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39751) -- exitcode=0
+[PASS] P1-#1 worker exit code 0 (pid 39752) -- exitcode=0
+[PASS] P1-#1 8 进程同时认领恰 1 成功 -- ok=1 refused=7 error=0
+[PASS] P1-#1 其余 7 进程均被拒绝 -- refused=7
+[PASS] P1-#1 库内只有 1 行认领记录 + 1 行租约 -- claims=1 leases=1
+[PASS] P1-#1 consumed 派生视图可见该审批 
+[PASS] P1-#19 V2-19 worker 退出码 0 -- exitcode=0 outs=[('rolled-back', 39761, 'injected crash after claims insert (rolled back)')]
+[PASS] P1-#19 V2-19 两条记录都回滚，库内无半写认领行 -- claims=0 leases=0
+[PASS] P1-#19 V2-19 审批可重新认领 
+[PASS] P1-#20 V2-20 worker 退出码 0 -- exitcode=0 outs=[('rolled-back', 39763, 'injected crash before COMMIT (rolled back)')]
+[PASS] P1-#20 V2-20 两条记录都回滚，库内无半写认领行 -- claims=0 leases=0
+[PASS] P1-#20 V2-20 审批可重新认领 
+[PASS] P1-#21 V2-21 worker 退出码 0 -- exitcode=0 outs=[]
+[PASS] P1-#21 COMMIT 后立即杀进程：两条记录同时存在 -- claims=1 leases=1
+[FAIL] P1-#21 COMMIT 后租约行可续租 -- FencingError('renew boot_id mismatch -> recovery gate')
+[PASS] P1-#2 子进程已进入认领事务 
+[PASS] P1-#2 子进程被 SIGKILL（signal 9） -- exitcode=-9
+[PASS] P1-#2 未提交事务回滚，库内无半写认领行 -- claims=0
+[PASS] P1-#2 审批可重新认领 
+
+--- stderr ---
+Traceback (most recent call last):
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/exp_p1_claim_lease_fencing.py", line 446, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/exp_p1_claim_lease_fencing.py", line 433, in main
+    test_renew_takeover_fencing(workdir)
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/exp_p1_claim_lease_fencing.py", line 242, in test_renew_takeover_fencing
+    f = store.renew(approval, "run-old", 1111, "2026-12-03T00:00:00Z", clock)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/v1.3-phase2/S23-V2-phase3/s23v2_proto.py", line 234, in renew
+    raise FencingError("renew lease expired")
+s23v2_proto.FencingError: renew lease expired
